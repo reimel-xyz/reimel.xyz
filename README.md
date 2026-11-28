@@ -23,6 +23,11 @@ sitemap1.xml, robots.txt   SEO plumbing. 🚨 The name is sitemap1.xml, not site
                            Search Console got permanently stuck on the old URL (never read it
                            once, 28-08 to 30-08) and only accepted a fresh one. Do not "tidy" the
                            name back without re-submitting, and keep ONE sitemap, never two.
+                           Lists only pages some other page links to. Left out on purpose
+                           (28-11-26): privacy/appkeeper, dictionary, tasbih (legacy apps) and
+                           umrah (not on Play yet). They stay online for the in-app links.
+                           🚨 A NEW app page also needs "Request indexing" in Search Console the
+                           day it ships: on this site the sitemap alone has not got pages crawled.
 CNAME                      contains: reimel.xyz
 ```
 
