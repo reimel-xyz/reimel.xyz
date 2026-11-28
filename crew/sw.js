@@ -11,8 +11,10 @@
 // queue and the card live elsewhere and are never touched by a bump. v5 (01-11-26, audit W-h4): copies are kept by
 // address WITHOUT its ?search, so a scanned sign's ?code= no longer leaves a cached page holding that code; the bump
 // throws away v4, which had some. v6 (03-11-26): app.js calls rules.js's new undoableFinish, resetProblem and
-// authProblem, and index.html's new undo row style.
-const SHELL = "crew-web-v6";
+// authProblem, and index.html's new undo row style. v7 (28-11-26, audit 27-11-26 B9 and B10): app.js calls rules.js's
+// new effective, openSession and breakMinutes, and hands isRefusal the whole answer where it took the code alone; an
+// old rules.js under the new app.js would file no refusal at all, and the new one under the old app.js the same.
+const SHELL = "crew-web-v7";
 const FILES = [
   "./",
   "./index.html",

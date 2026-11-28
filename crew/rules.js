@@ -1,9 +1,12 @@
 // Crew+ web clock-in: the rules, ported from the app's domain so the two cannot disagree (09-10-26, HR_SPEC 11b).
 //   Clocking.state   -> state(events, nowMs)
+//   Clocking.effective -> effective(events, fixes)  (each event at its latest correction's time)
 //   Clocking.sessions -> sessions(events)  (finished shifts, for "worked this week"; the open one for "worked so far")
+//   WorkSession.workedMinutes, Clocking.breakMinutes, Home's open shift and workedSeconds -> workedMinutes(s),
+//     breakMinutes(s), openSession(sessions), workedSoFarMinutes(s, nowMs)  (all rounded down, as the app)
 //   Clocking.locationCheck -> locationCheck(lat, lon, accuracy, site)
 //   SiteCode.parse   -> parseSiteCode(text)
-//   Outbox.asOffline / Net.isRefusal -> asOffline(ageMs, earlierWentOffline), isRefusal(code)
+//   Outbox.asOffline / Net.isRefusal -> asOffline(ageMs, earlierWentOffline), isRefusal(answer)
 //   ClockQueue.waiting(personId) -> toSend(rows, personId)  (and rowsOf, claimLegacy, unclaimed: the queue's owner)
 //   Clocking.undoFinishProblem (Home's ten minutes) -> undoableFinish(events, nowMs)
 //   SignInScreen's reset button and plain() -> resetProblem(code, p1, p2), authProblem(error)
@@ -42,6 +45,22 @@ export function state(events, nowMs) {
 }
 
 /**
+ * Each event at the time of its latest correction, else at its own; the events handed in are untouched
+ * (Clocking.effective). A fix is { eventId, newTimeMillis, atMillis }: a manager's change to one event's time, and the
+ * one made last (its own atMillis) decides. The result is in no order: state() and sessions() sort it again, which is
+ * what puts a finish corrected to before a break's end in its new place. Until 27-11-26 the page never read the fixes
+ * and showed recorded times only (audit B9).
+ */
+export function effective(events, fixes) {
+  const latest = new Map();
+  fixes.forEach((f) => { const cur = latest.get(f.eventId); if (!cur || f.atMillis > cur.atMillis) latest.set(f.eventId, f); });
+  return events.map((e) => (latest.has(e.id) ? { ...e, atMillis: latest.get(e.id).newTimeMillis } : e));
+}
+
+/** One break's length as the app counts it: whole seconds, never under zero (Clocking.breakSeconds). */
+const breakLength = (startMs, endMs) => Math.max(0, Math.floor((endMs - startMs) / 1000)) * 1000;
+
+/**
  * The shifts in the events: each clock in with its breaks and its finish (null while open). Breaks are minutes OFF
  * the paid time; an unfinished break closes at the finish. Stray breaks and finishes with no clock in are ignored
  * here (the manager's Today shows them flagged).
@@ -58,9 +77,9 @@ export function sessions(events) {
     } else if (e.kind === "BREAK_START") {
       if (cur.breakStart === null) cur.breakStart = e.atMillis;
     } else if (e.kind === "BREAK_END") {
-      if (cur.breakStart !== null) { cur.breakMs += Math.max(0, e.atMillis - cur.breakStart); cur.breakStart = null; }
+      if (cur.breakStart !== null) { cur.breakMs += breakLength(cur.breakStart, e.atMillis); cur.breakStart = null; }
     } else if (e.kind === "OUT") {
-      if (cur.breakStart !== null) { cur.breakMs += Math.max(0, e.atMillis - cur.breakStart); cur.breakStart = null; }
+      if (cur.breakStart !== null) { cur.breakMs += breakLength(cur.breakStart, e.atMillis); cur.breakStart = null; }
       cur.outMillis = e.atMillis;
     }
   });
@@ -68,16 +87,34 @@ export function sessions(events) {
   return out;
 }
 
-/** Minutes worked in a FINISHED session. */
-export function workedMinutes(s) {
-  if (s.outMillis === null) return 0;
-  return Math.max(0, Math.round((s.outMillis - s.inMillis - s.breakMs) / 60000));
+/** The shift still open, for Home's tile: the LAST one with no finish, as the app picks it (HomeScreen), or null. */
+export function openSession(all) {
+  for (let i = all.length - 1; i >= 0; i--) if (all[i].outMillis === null) return all[i];
+  return null;
 }
 
-/** Minutes worked SO FAR in an open session at [nowMs], the running break excluded. */
+/** The finished breaks of a session in whole minutes: added up to the second, rounded down once (Clocking.breakMinutes). */
+export function breakMinutes(s) {
+  return Math.floor(s.breakMs / 60000);
+}
+
+/**
+ * Minutes worked in a FINISHED session. 🚨 Rounded DOWN, the shift and its breaks each on their own, exactly as the app
+ * (WorkSession.workedMinutes: Duration.toMinutes minus Clocking.breakMinutes). Until 27-11-26 the page rounded the
+ * difference to the nearest minute, so its week could differ from the app's by a minute a shift (audit B9).
+ */
+export function workedMinutes(s) {
+  if (s.outMillis === null) return 0;
+  return Math.max(0, Math.floor((s.outMillis - s.inMillis) / 60000) - breakMinutes(s));
+}
+
+/**
+ * Minutes worked SO FAR in an open session at [nowMs]: the count stops at a running break's start, the finished breaks
+ * come off, and the minute is rounded down (the app's running clock, HomeScreen.workedSeconds, in whole minutes).
+ */
 export function workedSoFarMinutes(s, nowMs) {
-  const running = s.breakStart !== null ? Math.max(0, nowMs - s.breakStart) : 0;
-  return Math.max(0, Math.round((nowMs - s.inMillis - s.breakMs - running) / 60000));
+  const until = s.breakStart !== null ? s.breakStart : nowMs;
+  return Math.floor(Math.max(0, Math.floor((until - s.inMillis) / 1000) - Math.floor(s.breakMs / 1000)) / 60);
 }
 
 /** "7h 30m", "45m", "0h". */
@@ -171,13 +208,19 @@ export function asOffline(ageMs, earlierWentOffline) {
   return earlierWentOffline || ageMs > LIVE_MS;
 }
 
+/** The answers that can be a rule applied to this row (Net.REFUSAL_STATUSES). */
+const REFUSAL_STATUSES = [400, 403, 409, 422];
+
 /**
  * A row is DROPPED only when the server itself applied a rule to it: one of our own raises (P0001, 42501) or a
- * constraint (23xxx, 22xxx). An expired login, a gateway error, a paused project or no signal keeps it waiting
- * (Net.isRefusal; the rule that was wrong twice on the Android side, README).
+ * constraint (23xxx, 22xxx), on a 4xx answer that is a rule. An expired login, a gateway error, a paused project or no
+ * signal keeps it waiting (Net.isRefusal; the rule that was wrong twice on the Android side, README).
+ * [answer] is what the server said, { status, code }, or anything else when nothing answered. 🚨 Both are needed, as in
+ * the app: until 27-11-26 the page went by the code alone, and a 401 that carried 42501 (a token that ran out on the
+ * way) filed a queued clock in as refused for good (audit B10).
  */
-export function isRefusal(code) {
-  return typeof code === "string" && /^(P0|42|23|22)[0-9A-Z]*$/.test(code);
+export function isRefusal(answer) {
+  return !!answer && REFUSAL_STATUSES.includes(answer.status) && typeof answer.code === "string" && /^(P0|42|23|22)[0-9A-Z]*$/.test(answer.code);
 }
 
 // 🚨 A queued row belongs to a PERSON (15-10-26; the Android app's rule since its 18-09-26 audit, ClockQueue). It is

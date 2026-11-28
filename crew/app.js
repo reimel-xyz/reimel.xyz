@@ -65,6 +65,7 @@ const T = {
   started: "Started",
   breaks: "Breaks",
   noneYet: "None yet",
+  underMinute: "Under a minute",
   clockIn: "Clock in",
   takeBreak: "Take break",
   endBreak: "End break",
@@ -154,20 +155,65 @@ const PRIVACY_URL = "https://reimel.xyz/privacy/crew.html";
 // ---------------------------------------------------------------- the two doors to the server
 
 const DEMO = new URLSearchParams(location.search).has("demo");
+// The user id of the login a password reset's emailed code made, kept until that reset is done (SupabaseApi.leaveReset).
+const RESET_KEY = "crew.reset";
 
 class SupabaseApi {
   constructor() {
     this.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-    this.resetUid = null; // the login a reset's code check made (reset below), held in memory only
+    this.resetUid = null; // the login a reset's code check made (reset below); RESET_KEY remembers it past this page
+    this.leaving = null;  // a sign-out still settling behind the screen (signOut below)
   }
-  async session() { const { data } = await this.client.auth.getSession(); return data.session ?? null; }
-  async signIn(email, password) { const { error } = await this.client.auth.signInWithPassword({ email, password }); if (error) throw error; }
-  async signOut() {
-    this.resetUid = null;
-    // The library clears the stored login only if the server accepted the logout; clear it ourselves whatever happened
-    // (the Android app's lesson, audit 09-10-26 H1).
-    try { await this.client.auth.signOut({ scope: "local" }); } catch { /* the stored session is removed below regardless */ }
+  /** The login this browser holds, read from the library's own key: no network and nothing to wait for. Null for none. */
+  stored() {
+    try {
+      const key = Object.keys(localStorage).find((k) => k.startsWith("sb-") && k.endsWith("-auth-token"));
+      return key ? JSON.parse(localStorage.getItem(key)) : null;
+    } catch { return null; }
+  }
+  /** Removes the stored login ourselves: the library clears it only when the server accepted the logout (the Android app's lesson, audit 09-10-26 H1). */
+  forget() {
     try { Object.keys(localStorage).filter((k) => k.startsWith("sb-")).forEach((k) => localStorage.removeItem(k)); } catch { /* nothing to clear */ }
+  }
+  /**
+   * The login, or null when there is none. 🚨 Throws when it could not be CHECKED (audit 27-11-26 W3): the hour-long
+   * token had run out and nothing answered the renewal. The library hands that back as "no session" with an error, and
+   * keeps the stored login; read as "no login", an hour with no signal signed the worker out and cleared their card.
+   * Only the server refusing the renewal ends a login, and then the library has removed it, so the storage says which.
+   */
+  async session() {
+    const { data, error } = await this.client.auth.getSession();
+    if (data?.session) return data.session;
+    if (error && this.stored()) throw error;
+    return null;
+  }
+  async signIn(email, password) {
+    await this.leaving; // the last person's sign-out settles first, or it could take this login with it
+    const { error } = await this.client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }
+  /**
+   * 🚨 The login is gone from this phone FIRST, in the same turn as the tap, and the server is told behind it (audit
+   * 27-11-26 W1). The library's own sign-out asks the server before it clears anything: with no signal the page sat on
+   * the last person's Home for many seconds, and a tap in that time was queued as them.
+   * The server is told by hand, with the token that was signed in, so the call can only ever end THAT login. The
+   * library's sign-out still runs, behind the screen: it waits its turn after a token renewal still in flight, which
+   * would otherwise write the login back when it lands, and sign-in waits for it (signIn above).
+   */
+  signOut() {
+    this.resetUid = null;
+    try { localStorage.removeItem(RESET_KEY); } catch { /* nothing to clear */ }
+    const token = this.stored()?.access_token;
+    this.forget();
+    if (token) {
+      fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, { method: "POST", keepalive: true, headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY } })
+        .catch(() => { /* no signal: the login is already gone from this phone, and its token runs out within the hour */ });
+    }
+    this.leaving = (async () => {
+      try { await this.client.auth.signOut({ scope: "local" }); } catch { /* cleared below regardless */ }
+      this.forget();
+    })();
+    return this.leaving;
   }
   async sendReset(email) { const { error } = await this.client.auth.resetPasswordForEmail(email); if (error) throw error; }
   /**
@@ -195,6 +241,7 @@ class SupabaseApi {
     // Checking the code spends it AND signs the person in, so a second try after a refused password uses that
     // sign-in, not the spent code (31-10-26, as the app). 🚨 Only the sign-in THIS reset's code made, remembered by
     // its user id (audit 01-11-26 W-h1): a login merely stored on the phone with the same email proves no code.
+    await this.leaving; // as signIn: a sign-out still settling must not take the login the code is about to make
     const now = (await this.client.auth.getSession()).data.session?.user;
     const proven = !!this.resetUid && now?.id === this.resetUid && (now.email ?? "").toLowerCase() === email.trim().toLowerCase();
     if (!proven) {
@@ -202,11 +249,28 @@ class SupabaseApi {
       const r = await this.client.auth.verifyOtp({ type: "recovery", email, token: code });
       if (r.error) throw r.error;
       this.resetUid = r.data?.user?.id ?? r.data?.session?.user?.id ?? null;
+      // Remembered past this page too, until the reset is done: leaveReset below (audit 27-11-26 W4).
+      try { if (this.resetUid) localStorage.setItem(RESET_KEY, this.resetUid); } catch { /* storage may be blocked */ }
     }
     const u = await this.client.auth.updateUser({ password });
     // Their current password typed as the new one: the code proved the email is theirs, so they are signed in with it.
     if (u.error && u.error.code !== "same_password") throw u.error;
     this.resetUid = null; // done: a later reset checks a code again
+    try { localStorage.removeItem(RESET_KEY); } catch { /* nothing to clear */ }
+  }
+  /**
+   * 🚨 A reset left half way signs out (audit 27-11-26 W4). Checking the emailed code signs the person in; when the new
+   * password was then refused and they gave up, that login stayed stored, and the next open was their Home with no
+   * password asked. Called when the reset screen is left and at every start (a page closed mid-reset): if the stored
+   * login is still the one that reset's code made, it ends here. Any other login is left alone.
+   */
+  leaveReset() {
+    let uid = this.resetUid;
+    try { uid = uid ?? localStorage.getItem(RESET_KEY); } catch { /* storage may be blocked */ }
+    if (!uid) return;
+    if (this.stored()?.user?.id === uid) { this.signOut(); return; }
+    this.resetUid = null;
+    try { localStorage.removeItem(RESET_KEY); } catch { /* nothing to clear */ }
   }
   async me(uid) {
     const { data, error } = await this.client.from("people").select("id, name, role, company_id").eq("user_id", uid);
@@ -219,6 +283,16 @@ class SupabaseApi {
     const { data, error } = await this.client.from("clock_events").select("id, kind, at, site_check, location, recorded_offline").eq("person_id", personId).gte("at", sinceIso).order("at").limit(1000);
     if (error) throw error;
     return (data ?? []).map(rowToEvent);
+  }
+  /**
+   * The time corrections made since [sinceIso] (audit 27-11-26 B9), the same read as the app's (SupabaseCrewData:
+   * clock_fixes by the moment each was made). Row-level security hands a worker only the fixes on their OWN events
+   * (clock_fixes_read, server 0009: can_see of the event's person), so nothing here is anyone else's.
+   */
+  async fixes(sinceIso) {
+    const { data, error } = await this.client.from("clock_fixes").select("id, event_id, new_time, at").gte("at", sinceIso).order("id").limit(1000);
+    if (error) throw error;
+    return (data ?? []).map((f) => ({ id: f.id, eventId: f.event_id, newTimeMillis: Date.parse(f.new_time), atMillis: Date.parse(f.at) }));
   }
   /**
    * 🚨 Sent with the token the flush checked for THIS row, never the library's stored login (audit 01-11-26 W1): the
@@ -234,7 +308,8 @@ class SupabaseApi {
     });
     let data = null;
     try { data = await res.json(); } catch { /* an empty or non-JSON answer (a gateway page): decided below */ }
-    if (!res.ok) throw { code: data?.code, message: data?.message ?? `The server answered ${res.status}.` };
+    // The status travels with the code: a refusal needs both, as the app's Net.isRefusal (audit 27-11-26 B10).
+    if (!res.ok) throw { status: res.status, code: data?.code, message: data?.message ?? `The server answered ${res.status}.` };
     return rowToEvent(Array.isArray(data) ? data[0] : data);
   }
   /** "Carry on working" (03-11-26): undo_finish (0012) removes the finish and leaves the trail on the clock in. */
@@ -270,17 +345,20 @@ class DemoApi {
   async deleteAccount() { await this.wait(); }
   async sendReset() { await this.wait(); }
   async reset() { await this.wait(); this.login("alex@example.com"); }
+  leaveReset() { /* the demo's reset signs in only when it is done */ }
   async me() { await this.wait(); return this.person(); }
   async company() { return { id: "demo-co", name: "Waves Car Wash (demo)", plan: "clock", time_zone: "Europe/London" }; }
   async sites() { return [this.site]; }
   async events(personId) { return this.rows.filter((r) => r.personId === personId).map(({ personId: _, ...e }) => e); }
+  async fixes() { return []; } // nobody corrects a time in the demo
   async clock(p) {
     await this.wait();
     const personId = this.person().id;
     const st = R.state(this.rows.filter((r) => r.personId === personId), Date.now());
-    if (p.p_kind === "BREAK_START" && st !== "WORKING") throw { code: "P0001", message: "You're not clocked in." };
-    if (p.p_kind === "BREAK_END" && st !== "ON_BREAK") throw { code: "P0001", message: "You're not on a break." };
-    if (p.p_kind === "OUT" && st === "NOT_WORKING") throw { code: "P0001", message: "You're not clocked in." };
+    // As the real server answers one of its own raises: 400 with P0001 (a refusal needs both, R.isRefusal).
+    if (p.p_kind === "BREAK_START" && st !== "WORKING") throw { status: 400, code: "P0001", message: "You're not clocked in." };
+    if (p.p_kind === "BREAK_END" && st !== "ON_BREAK") throw { status: 400, code: "P0001", message: "You're not on a break." };
+    if (p.p_kind === "OUT" && st === "NOT_WORKING") throw { status: 400, code: "P0001", message: "You're not clocked in." };
     const code = (p.p_code ?? "").toUpperCase();
     // The Android app's own demo site code (data/local/DemoSeed), so the app's printed demo sign works in this demo too.
     // A finish keeps its evidence as the server's clock() does since 0028: the sign, else the button.
@@ -353,7 +431,7 @@ let deleteFrom = "home"; // where Keep account goes back to: home, or noteam for
 let busy = false;
 let msg = null;          // { tone, text } on the sign-in screens
 let note = null;         // a short line on Home after a tap
-let view = null;         // { me, company, sites, events, email, uid }
+let view = null;         // { me, company, sites, events, fixes, email, uid }
 let queue = [];
 let sheet = false;
 let sheetAt = 0;         // when a sheet opened: the second tap of a double tap lands on its backdrop and must not close it
@@ -413,11 +491,14 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
 const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
-/** The events the screen reasons from: the server's, plus this person's rows still waiting here (phone first). */
+/**
+ * The events the screen reasons from: the server's, each at the time a manager corrected it to (R.effective, audit
+ * 27-11-26 B9; a card from before that has no fixes), plus this person's rows still waiting here (phone first).
+ */
 function effectiveEvents() {
   const pending = R.toSend(queue, view?.me?.id).map((r) => ({ id: r.id, kind: r.kind, atMillis: r.atMillis, siteCheck: r.method ?? "NONE", location: r.location ?? "UNAVAILABLE", recordedOffline: true }));
   const ids = new Set(pending.map((p) => p.id));
-  return [...(view?.events ?? []).filter((e) => !ids.has(e.id)), ...pending];
+  return [...R.effective(view?.events ?? [], view?.fixes ?? []).filter((e) => !ids.has(e.id)), ...pending];
 }
 
 // ---------------------------------------------------------------- start up
@@ -435,8 +516,13 @@ async function start() {
   // Attached before any screen is chosen: a sign-in later in the page's life must still flush on signal.
   window.addEventListener("online", () => flush());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && screen === "home") { refresh(); flush(); } });
-  const session = await api.session().catch(() => null);
-  if (!session) {
+  // A password reset given up half way, on this page or one closed since, ends its login here (audit 27-11-26 W4).
+  api.leaveReset();
+  // 🚨 "Could not be checked" is not "no login" (audit 27-11-26 W3): with no signal and the hour-long token run out, the
+  // login is still stored, so the card stays and Home is drawn from it. The read below keeps what it has.
+  let session = null, unchecked = false;
+  try { session = await api.session(); } catch { unchecked = true; }
+  if (!session && !unchecked) {
     // No login. A card from before means the login ENDED (the library clears a dead one); the card goes with it.
     card.clear();
     screen = "signin";
@@ -457,24 +543,36 @@ async function start() {
   startPolling();
 }
 
-/** Reads who I am and my recent events; keeps what it has when the server cannot be reached. */
+/**
+ * Reads who I am and my recent events; keeps what it has when the server cannot be reached.
+ * 🚨 A read belongs to the login it started under (audit 27-11-26 W2): every sign-out bumps flushGen, and a read that
+ * comes back after one shows nothing and stores nothing. Without the check a read already in flight landed after the
+ * sign-out and put the last person's Home and card back.
+ */
 async function refresh(session) {
+  const gen = flushGen;
   try {
     const s = session ?? (await api.session());
+    if (gen !== flushGen) return;
     if (!s) { await signedOut(); return; }
     const me = await api.me(s.user.id);
+    if (gen !== flushGen) return;
     if (!me) { screen = "noteam"; view = { email: s.user.email }; card.clear(); render(); return; }
     const [company, sites] = await Promise.all([api.company(), api.sites()]);
     const since = new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString();
-    const events = (await api.events(me.id, since)).filter((e) => !undone.has(e.id));
+    // The corrections a manager made come with the events, so Home shows the times the app shows (audit 27-11-26 B9).
+    const [read, fixes] = await Promise.all([api.events(me.id, since), api.fixes(since)]);
+    if (gen !== flushGen) return;
+    const events = read.filter((e) => !undone.has(e.id));
     // uid: the login this person was read under, which a flush checks against the login it is about to send with.
     useZone(company?.time_zone);
-    view = { me, company, sites, events, email: s.user.email, uid: s.user.id };
+    view = { me, company, sites, events, fixes, email: s.user.email, uid: s.user.id };
     card.write(view);
     screen = "home";
     render();
     flush();
   } catch (e) {
+    if (gen !== flushGen) return; // signed out while it was going: the sign-in screen is not this read's to change
     // No signal, or a server trouble: the card (if any) stays on screen. A login the server no longer knows comes
     // back as a session of null on the next getSession, which the start-up handles.
     if (!view) { screen = "signin"; msg = { tone: "warn", text: T.noSignal }; }
@@ -487,11 +585,16 @@ function startPolling() {
   pollTimer = setInterval(() => { if (document.visibilityState === "visible" && screen === "home") refresh(); }, 20000);
 }
 
-/** The queue stays: this person's rows wait here for them to sign in again, and no one else's login sends them. */
+/**
+ * The queue stays: this person's rows wait here for them to sign in again, and no one else's login sends them.
+ * 🚨 Everything of this person leaves the phone and the screen in ONE turn, with nothing waited for (audit 27-11-26 W1):
+ * the stored login goes first (api.signOut clears it before it tells the server), then the card and Home. The server's
+ * answer is not waited for, here or by the callers.
+ */
 async function signedOut() {
-  flushGen++; // a flush still going stops at its next row: the rest wait for their maker (audit 01-11-26 W1)
+  flushGen++; // a flush still going stops at its next row, and a read still going shows nothing (audit 01-11-26 W1, 27-11-26 W2)
   clearInterval(pollTimer);
-  await api.signOut();
+  api.signOut();
   // A sign's code handed in the address was this person's to use: the next one to sign in is not offered it (W-h2).
   dropCode();
   card.clear();
@@ -508,7 +611,7 @@ async function signedOut() {
 
 // ---------------------------------------------------------------- the queue going up
 
-// Bumped by every sign-out, so a flush that is still going can tell (audit 01-11-26 W1).
+// Bumped by every sign-out, so a flush that is still going can tell (audit 01-11-26 W1), and a read too (refresh, W2).
 let flushGen = 0;
 
 async function flush() {
@@ -548,7 +651,7 @@ async function flush() {
         await Q.remove(r.id);
       } catch (e) {
         if (gen !== flushGen) break; // signed out while it was going: kept for its maker, never filed as refused
-        if (R.isRefusal(e?.code)) { r.refused = e.message || T.refused; await Q.update(r); continue; }
+        if (R.isRefusal(e)) { r.refused = e.message || T.refused; await Q.update(r); continue; }
         break; // keep it, and the rest behind it: order must hold
       }
     }
@@ -825,8 +928,9 @@ async function act(name, el) {
       catch (e) { busy = false; msg = { tone: "bad", text: plain(e) }; render(); }
       return;
     }
-    case "to-forgot": screen = "forgot"; msg = null; render(); return;
-    case "to-signin": screen = "signin"; msg = null; render(); return;
+    // Leaving the reset screen ends the login its code made, if the reset was not finished (audit 27-11-26 W4).
+    case "to-forgot": api.leaveReset(); screen = "forgot"; msg = null; render(); return;
+    case "to-signin": api.leaveReset(); screen = "signin"; msg = null; render(); return;
     case "send-code": {
       const email = val("email");
       if (!email) return;
@@ -975,7 +1079,9 @@ function homeHtml() {
   const events = effectiveEvents();
   const st = R.state(events, now);
   const sess = R.sessions(events);
-  const open = sess.find((s) => s.outMillis === null && now <= s.inMillis + R.NO_ROTA_LIMIT_MS);
+  // The LAST shift with no finish, as the app's Home (audit 27-11-26 B9: the page took the first). Used only while
+  // R.state says working, which already rules out a clock in older than the fourteen hours.
+  const open = R.openSession(sess);
   const weekStart = R.weekStartIso(now, zone);
   const weekMinutes = sess.filter((s) => s.outMillis !== null && R.dayIso(s.inMillis, zone) >= weekStart).reduce((a, s) => a + R.workedMinutes(s), 0);
   const first = (view?.me?.name ?? "").split(" ")[0] || "there";
@@ -998,7 +1104,8 @@ function homeHtml() {
   } else {
     const onBreak = st === "ON_BREAK";
     const soFar = open ? R.workedSoFarMinutes(open, now) : 0;
-    const breaksText = open && open.breakMs > 0 ? R.hoursText(Math.round(open.breakMs / 60000)) : T.noneYet;
+    // Rounded down like every total (R.breakMinutes); a first break still under a minute says so, as the app does.
+    const breaksText = !open || open.breakMs <= 0 ? T.noneYet : R.breakMinutes(open) > 0 ? R.hoursText(R.breakMinutes(open)) : T.underMinute;
     tile = `<div class="state ${onBreak ? "warn" : "good"}"><span class="dot"></span>${esc(onBreak ? T.onBreak : T.onShift)}</div>
       <div class="figure">${esc(R.hoursText(soFar))}</div><p class="muted">${esc(T.workedSoFar)}</p>
       <div class="stats"><div class="stat"><div class="l">${esc(T.started)}</div><div class="v">${open ? esc(fmtTime.format(new Date(open.inMillis))) : ""}</div></div><div class="stat"><div class="l">${esc(T.breaks)}</div><div class="v">${esc(breaksText)}</div></div></div>
