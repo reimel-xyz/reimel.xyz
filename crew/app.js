@@ -160,9 +160,19 @@ const RESET_KEY = "crew.reset";
 
 class SupabaseApi {
   constructor() {
+    this.dropOldServers();
     this.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     this.resetUid = null; // the login a reset's code check made (reset below); RESET_KEY remembers it past this page
     this.leaving = null;  // a sign-out still settling behind the screen (signOut below)
+  }
+  /**
+   * A login kept from another server leaves this browser (12-12-26, the move from Ireland to London). The library names
+   * its key after the project, so the old one is never read or cleared by it, and [stored] below takes the first "sb-"
+   * key it meets: it would answer with the old server's person. Waiting clock ins live in IndexedDB and stay.
+   */
+  dropOldServers() {
+    const ours = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-`;
+    try { Object.keys(localStorage).filter((k) => k.startsWith("sb-") && !k.startsWith(ours)).forEach((k) => localStorage.removeItem(k)); } catch { /* storage may be blocked */ }
   }
   /** The login this browser holds, read from the library's own key: no network and nothing to wait for. Null for none. */
   stored() {

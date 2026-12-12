@@ -14,7 +14,9 @@
 // authProblem, and index.html's new undo row style. v7 (28-11-26, audit 27-11-26 B9 and B10): app.js calls rules.js's
 // new effective, openSession and breakMinutes, and hands isRefusal the whole answer where it took the code alone; an
 // old rules.js under the new app.js would file no refusal at all, and the new one under the old app.js the same.
-const SHELL = "crew-web-v7";
+// v8 (12-12-26): the server moved to London, config.js with index.html's connect-src and app.js. One without the
+// other is a page that cannot reach any server.
+const SHELL = "crew-web-v8";
 const FILES = [
   "./",
   "./index.html",
