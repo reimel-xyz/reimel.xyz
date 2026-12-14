@@ -8,6 +8,8 @@
      web clock-in and from the app's "Your data and privacy". When Crew+ is announced: drop this line AND add the page
      to sitemap1.xml in the same change.
      Every claim here was checked against the code and the server on 15-10-26 (HRSuite README, privacy notice).
+     14-12-26: the iPhone app, the app on the phone, and what colleagues see (0045, 0058, 0067), checked the same way
+     (HRSuite legal/privacy_page_draft).
      27-10-26: "Deleting your account" added from server 0031 and functions/crew-delete-account (HR_SPEC 12a), with
      its own page for Play's account deletion link (crew-delete-account.html); the two must say the same things. -->
 
@@ -35,8 +37,8 @@
     <h1>Crew+ Privacy Notice for Staff</h1>
     <div class="meta">
       <strong>Effective date:</strong> 14 December 2026<br>
-      <strong>App:</strong> Crew+ (rota, clock in and time off for a business and its staff): the Android app, and the
-      web clock-in at <a href="../crew/">reimel.xyz/crew</a><br>
+      <strong>App:</strong> Crew+ (rota, clock in and time off for a business and its staff): the apps for
+      iPhone and Android, and the web clock-in at <a href="../crew/">reimel.xyz/crew</a><br>
       <strong>Publisher:</strong> Reimel Ltd (company no. 14523345, England and Wales) &middot; <a href="../contact.html">company details</a>
     </div>
 
@@ -63,12 +65,12 @@
       one-way scramble by the login service; nobody can read it, us included.</li>
       <li><strong>Your rota:</strong> your shifts, and a history of every change to them (when each was published,
       changed or cancelled, how much notice that gave, and who did it); the open shifts you ask for; the shifts you
-      ask to give up and any reason you give; the days you can&rsquo;t work and any note with them (a manager can add
-      these too); and a mark when a shift was not worked.</li>
+      ask to give up and any reason you give; a shift, or the rest of one, you ask a colleague to take, and their answer; the days you can&rsquo;t work, once or every week,
+      and any note with them (a manager can add these too); and a mark when a shift was not worked.</li>
       <li><strong>Your clock events:</strong> each clock in, break and finish, with its time; how you clocked in
       (tapping the sign, scanning its code, or with no scan); the site; whether it was saved on a phone with no signal
       and sent later, and how far the phone&rsquo;s clock was from the server&rsquo;s; any change a manager makes to
-      your times, with the reason and who made it; and which warnings a manager has checked.</li>
+      your times, with the reason and who made it; a finish Crew+ filled in because nobody pressed Finish, if your employer uses that, for a manager to check; a copy of any shift that is deleted, with who deleted it and when; and which warnings a manager has checked.</li>
       <li><strong>Where your phone was, as an answer only:</strong> see <a href="#location">Location</a> below.</li>
       <li><strong>Time off:</strong> every kind (holiday, sickness, maternity, paternity and unpaid leave), its dates,
       any note, the answer and who gave it, and your holiday allowance and balance. A sick day is health
@@ -78,8 +80,8 @@
       <li><strong>Documents:</strong> any contract you sign in Crew+, with your signature, your typed name and the
       time you signed; and payslips or other documents your employer adds for you, which only you and the owner can
       open.</li>
-      <li><strong>Contact details and a photo,</strong> if your employer adds them: a phone number and email address,
-      so a manager can reach you about a shift, and a photo.</li>
+      <li><strong>Contact details and a photo:</strong> a phone number and email address, if your employer adds them,
+      so a manager can reach you about a shift; and a photo, if you or the owner add one.</li>
       <li><strong>Kept by the owner alone:</strong> your pay rate; your date of birth (to check you are paid at least
       the legal minimum for your age, and to remind the owner of your birthday by its day and month; ask them to leave
       you out if you would rather not); whether the apprentice rate applies to you; and the record of your right to
@@ -87,24 +89,46 @@
       you showed.</li>
       <li><strong>Your phone:</strong> a notification address for each phone you sign in on, so Crew+ can send you
       messages about your shifts and time off (see <a href="#others">who else handles it</a>). It is removed when
-      you sign out, when you delete your account, or after 60 days unused. From the Android app, also <strong>which
+      you sign out, when you delete your account, or after 60 days unused. From the app, also <strong>which
       phone</strong> each clock in, break and finish came from: its model, and a code made from the phone&rsquo;s own
       ID for this app, scrambled so it is not the ID itself. A manager sees a clock in from a new phone, or one phone
-      used for two people. Nothing else is read from your phone, and the web clock-in sends neither.</li>
+      used for two people. Crew+ sends nothing else about your phone, and the web clock-in sends neither.</li>
     </ul>
 
     <h2 id="location">Location</h2>
     <p>Crew+ reads your phone&rsquo;s location <strong>once when you clock in and once when you finish</strong>, and
     at no other time: never during the shift, never in the background, never when the app or page is closed. Your
     phone compares that reading with the position of your workplace, and only the answer is sent: <em>at the
-    site</em>, <em>away from the site</em> or <em>not available</em>. The Android app also says whether the
+    site</em>, <em>away from the site</em> or <em>not available</em>. The app also says whether the
     phone&rsquo;s location looked faked; the web clock-in cannot tell. <strong>The position itself is never sent and
     never kept.</strong></p>
+    <p>One thing is different for an owner: when they set where a workplace is, they can use their own phone&rsquo;s
+    position, once, when they choose to. That position is sent and kept, as the workplace&rsquo;s place on the map.</p>
     <p>Your employer uses the answer to know that time was recorded at work, and a manager checks any clock in or
     finish that was not confirmed at the site. If you block location, the web clock-in cannot clock you in or finish
     your shift, and nothing is recorded; it tells you how to allow it.</p>
 
-    <h2>The web clock-in (for iPhones and other browsers)</h2>
+    <h2 id="phone">The app on your phone</h2>
+    <ul>
+      <li><strong>Kept on the phone:</strong> your sign-in, and copies of what the app has shown you, such as your rota,
+      clock times, photos and documents, so it opens quickly and works with no signal. The copies are left out of the
+      phone&rsquo;s backups, and signing out removes them and the sign-in. A clock in, break or finish made with no signal stays on the
+      phone until it has been sent.</li>
+      <li><strong>On your lock screen:</strong> while you are clocked in, your phone can show a row with the name of your workplace
+      and how long you have been working or on a break. Anyone who can see your phone can read it. To hide it, turn off
+      Live Activities for Crew+ in the iPhone&rsquo;s Settings, or the &ldquo;Clocked in&rdquo; notifications on
+      Android.</li>
+      <li><strong>Lock the app:</strong> if you turn this on, your phone checks your face, fingerprint or passcode and tells
+      Crew+ only yes or no. Crew+ never sees your face or fingerprint.</li>
+      <li><strong>The camera</strong> opens only when you choose to scan the sign at work or to take a photo. The
+      picture of the sign is read on your phone, and is never kept or sent.</li>
+      <li><strong>The NFC sticker:</strong> the app reads only the code on the sign at work.</li>
+      <li><strong>If you delete the iPhone app:</strong> sign out first. The iPhone keeps two small things for an app
+      after it is deleted: the ID behind the phone code above, and your sign-in if you hadn&rsquo;t signed out. They stay
+      on that iPhone and open nothing by themselves, and Crew+ throws the old sign-in away if it is installed again.</li>
+    </ul>
+
+    <h2>The web clock-in (in a browser)</h2>
     <p>The page at <a href="../crew/">reimel.xyz/crew</a> uses the same login and the same server as the app.
     In your browser it keeps:</p>
     <ul>
@@ -139,8 +163,16 @@
       time off with its notes, the reasons you give, and your contact details and photo, so they can run a shift. They never
       see your pay rate, your date of birth or your right to work record.</li>
       <li><strong>The owner</strong> sees everything above for the whole business.</li>
-      <li><strong>Other staff:</strong> Crew+ shows them none of your records, apart from the first name of whoever
-      gave up a shift that is now open to others. No other business using Crew+ can reach your records: the server
+      <li><strong>Other staff</strong> see your first name (with an initial if two of you share it), and only in these
+      cases:
+        <ul>
+          <li>you gave up a shift that is now open to others;</li>
+          <li>your employer turned on &ldquo;Staff see who else is on&rdquo;: on a day you both work at the same place,
+          they see your shift&rsquo;s times; and staff can ask each other by name to take a shift;</li>
+          <li>your employer turned on &ldquo;Staff see who is off&rdquo;: they see the days you are off or
+          can&rsquo;t work, but never why. A sick day looks the same as a holiday.</li>
+        </ul>
+      They never see your pay, clock times, contact details, photo, notes or documents. No other business using Crew+ can reach your records: the server
       keeps each business walled off.</li>
       <li><strong>Reimel Ltd</strong> can reach everything on the server to run it: to send notifications, to keep
       the backup below, to set the business&rsquo;s plan and to fix faults. We look at records only for those reasons
@@ -150,8 +182,7 @@
     <h2 id="others">Where it is stored, and who else handles it</h2>
     <ul>
       <li><strong>Supabase</strong> keeps the database, the logins and the files (signatures, documents, photos) on
-      Amazon Web Services servers in <strong>London</strong>. They moved there from Ireland on 12 December 2026; the old copy
-      in Ireland is switched off, and is deleted once the move has settled. Supabase also sends the login emails (confirming an account, a code for a
+      Amazon Web Services servers in <strong>London</strong>. Supabase also sends the login emails (confirming an account, a code for a
       forgotten password) and keeps short-lived technical logs of each request, such as the IP address, to run and
       protect the service. <a href="https://supabase.com/privacy">supabase.com/privacy</a>.</li>
       <li><strong>Google Firebase Cloud Messaging</strong> carries the notifications the Android app shows. Their words
@@ -162,9 +193,14 @@
       the app. Messages about a named person&rsquo;s time off, sickness, lateness, still being clocked in, a shift they
       can&rsquo;t do, right to work or a deleted account are hidden on a locked phone. The server keeps the words of each message for 30 days. <a href="https://policies.google.com/privacy">policies.google.com/privacy</a>.</li>
       <li><strong>Apple Push Notification service</strong> carries the notifications the iPhone app shows. Their words
-      pass through Apple on the way to the phone, as they do through Google for Android. On an iPhone, a message about a
-      named person&rsquo;s time off, sickness or lateness doesn&rsquo;t say who: it asks you to open Crew+.
+      pass through Apple on the way to the phone, as they do through Google for Android. An iPhone may show a message on its locked screen, so on an iPhone every message that Android hides on a
+      locked phone (the list above) doesn&rsquo;t say who: it asks you to open Crew+.
       <a href="https://www.apple.com/legal/privacy/">apple.com/legal/privacy</a>.</li>
+      <li><strong>Apple TestFlight</strong>, only if you were given the iPhone app through it, before it is in the App
+      Store. Apple then tells us when the app was installed, how often it is opened, any crashes, and the model of your
+      iPhone, with your name and email if you were invited by email. Apple doesn&rsquo;t let a tester turn this off. We
+      use it only to find and fix faults.
+      <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">Apple&rsquo;s page on TestFlight and privacy</a>.</li>
       <li><strong>A nightly backup:</strong> each night Reimel Ltd copies the database (not the files, and not the
       logins or passwords) to its own computer in the UK, where each copy is kept for 30 days. Its own backups then
       carry that copy to its Microsoft OneDrive storage and to its own phone. The copy leaves out sign-in tokens,
@@ -188,7 +224,7 @@
     <h2 id="delete">Deleting your account</h2>
     <p>You can delete your Crew+ account yourself at any time, without asking your employer.</p>
     <ul>
-      <li><strong>Android app:</strong> tap your picture at the top of Home, then <strong>Delete my account</strong>.</li>
+      <li><strong>In the app, on iPhone or Android:</strong> tap your picture at the top of Home, then <strong>Delete my account</strong>.</li>
       <li><strong>Web clock-in:</strong> <strong>Delete my account</strong> at the bottom of Home.</li>
       <li><strong>A login that isn&rsquo;t on a team</strong> (you never joined one, or you have left): sign in, then
       <strong>Delete this login</strong>.</li>
@@ -220,7 +256,7 @@
     <h2 id="rights">Your rights</h2>
     <ul>
       <li><strong>See your data:</strong> most of what Crew+ holds about you is on your own screens, and in the
-      Android app <strong>Download my data</strong> (tap your picture at the top of Home) saves a copy of your own
+      app <strong>Download my data</strong> (tap your picture at the top of Home) saves a copy of your own
       recent records. The owner can see everything, including your pay rate, date of birth, right to work record, the
       history of changes to your shifts and older records: ask your employer for a copy of anything not on your
       screens.</li>
