@@ -12,12 +12,16 @@
   The Vault+ app claims this address (an Android App Link, see /.well-known/assetlinks.json), so on most phones the
   browser hands it straight to the app and this page is never seen. Where the browser keeps it, the button opens the
   same address in the app, and the code shows for the app's paste box as a last resort.
+  Quiet first (Albo 21-12-26, "can it be hidden"): a browser may draw this page for a moment before it hands over,
+  so at first it shows only the name and a spinner. The button and the code appear only if the app has not taken
+  over after FALLBACK_MS while the page is still on screen.
   The same file serves /vault/dropbox/ (the family app, com.albo.vault) and /vault/dropbox-test/ (the test app,
   com.albo.vault.debug): the path picks the app. No external requests, nothing stored, nothing sent anywhere.
   The code is useless on its own: it needs a one-time secret that never leaves the phone, and it works once.
 -->
 <style>
   :root { color-scheme: dark; }
+  html { background: #001856; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
          font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #001856; color: #e8eefc; }
   main { width: 100%; max-width: 420px; padding: 24px; box-sizing: border-box; text-align: center; }
@@ -29,16 +33,23 @@
   .codebox p { margin: 0 0 8px; opacity: 0.8; }
   .code { font-family: ui-monospace, Consolas, monospace; font-size: 16px; word-break: break-all; margin: 0 0 12px; }
   .copy { background: rgba(255, 255, 255, 0.16); font-size: 17px; padding: 12px; }
+  .spin { width: 36px; height: 36px; margin: 0 auto; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.18);
+          border-top-color: #e8eefc; animation: turn 0.9s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Vault+</h1>
-  <a id="open" class="btn" href="#">Open Vault+<small lang="sq">Hap Vault+</small></a>
-  <div id="codebox" class="codebox" hidden>
-    <p>Code · <span lang="sq">Kodi</span></p>
-    <p id="code" class="code"></p>
-    <button id="copy" class="btn copy" type="button">Copy · <span lang="sq">Kopjo</span></button>
+  <div id="wait" class="spin" aria-hidden="true"></div>
+  <div id="fallback" hidden>
+    <a id="open" class="btn" href="#">Open Vault+<small lang="sq">Hap Vault+</small></a>
+    <div id="codebox" class="codebox" hidden>
+      <p>Code · <span lang="sq">Kodi</span></p>
+      <p id="code" class="code"></p>
+      <button id="copy" class="btn copy" type="button">Copy · <span lang="sq">Kopjo</span></button>
+    </div>
   </div>
 </main>
 <script>
@@ -60,6 +71,23 @@
   }
   // No automatic jump from here: a browser that cannot open the app would swap this page for an error and lose the
   // button. The automatic way back is the App Link, before this page loads.
+
+  // Quiet first: the name and a spinner only. If the app took over, this tab is closed or out of sight; if the page
+  // is still on screen after FALLBACK_MS, the button and the code appear.
+  var FALLBACK_MS = 2500;
+  var shown = false;
+  function showFallback() {
+    if (shown) return;
+    shown = true;
+    document.getElementById("wait").hidden = true;
+    document.getElementById("fallback").hidden = false;
+  }
+  setTimeout(function () {
+    if (document.visibilityState === "visible") showFallback();
+    else document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") setTimeout(showFallback, 600);
+    });
+  }, FALLBACK_MS);
 })();
 </script>
 </body>
