@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Vault+</title>
+<!--
+  Vault+ Dropbox return page (21-12-26). Dropbox sends the browser here after "Allow", with ?code=...&state=...
+  The Vault+ app claims this address (an Android App Link, see /.well-known/assetlinks.json), so on most phones the
+  browser hands it straight to the app and this page is never seen. Where the browser keeps it, the button opens the
+  same address in the app, and the code shows for the app's paste box as a last resort.
+  The same file serves /vault/dropbox/ (the family app, com.albo.vault) and /vault/dropbox-test/ (the test app,
+  com.albo.vault.debug): the path picks the app. No external requests, nothing stored, nothing sent anywhere.
+  The code is useless on its own: it needs a one-time secret that never leaves the phone, and it works once.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #001856; color: #e8eefc; }
+  main { width: 100%; max-width: 420px; padding: 24px; box-sizing: border-box; text-align: center; }
+  h1 { font-size: 28px; margin: 0 0 28px; font-weight: 600; }
+  .btn { display: block; padding: 16px; border-radius: 16px; background: #3b82f6; color: #fff; text-decoration: none;
+         font-size: 20px; font-weight: 600; border: 0; width: 100%; box-sizing: border-box; cursor: pointer; }
+  .btn small { display: block; font-size: 15px; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+  .codebox { margin-top: 36px; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); }
+  .codebox p { margin: 0 0 8px; opacity: 0.8; }
+  .code { font-family: ui-monospace, Consolas, monospace; font-size: 16px; word-break: break-all; margin: 0 0 12px; }
+  .copy { background: rgba(255, 255, 255, 0.16); font-size: 17px; padding: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vault+</h1>
+  <a id="open" class="btn" href="#">Open Vault+<small lang="sq">Hap Vault+</small></a>
+  <div id="codebox" class="codebox" hidden>
+    <p>Code · <span lang="sq">Kodi</span></p>
+    <p id="code" class="code"></p>
+    <button id="copy" class="btn copy" type="button">Copy · <span lang="sq">Kopjo</span></button>
+  </div>
+</main>
+<script>
+(function () {
+  var test = location.pathname.indexOf("/vault/dropbox-test/") === 0;
+  var pkg = test ? "com.albo.vault.debug" : "com.albo.vault";
+  var path = test ? "/vault/dropbox-test/" : "/vault/dropbox/";
+  // The same https address, sent to that one app only (package pinned), so no other app can take it.
+  var link = "intent://reimel.xyz" + path + location.search + "#Intent;scheme=https;package=" + pkg + ";end";
+  var open = document.getElementById("open");
+  open.href = link;
+  var code = new URLSearchParams(location.search).get("code");
+  if (code) {
+    document.getElementById("code").textContent = code;
+    document.getElementById("codebox").hidden = false;
+    document.getElementById("copy").addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+    });
+  }
+  // No automatic jump from here: a browser that cannot open the app would swap this page for an error and lose the
+  // button. The automatic way back is the App Link, before this page loads.
+})();
+</script>
+</body>
+</html>

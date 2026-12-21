@@ -1,0 +1,18 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.albo.vault",
+      "sha256_cert_fingerprints": ["7F:A1:6E:B1:85:48:C3:89:CF:96:39:E5:81:2A:69:91:21:CF:0B:79:11:A0:B4:CC:A3:54:89:65:72:30:D9:19"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.albo.vault.debug",
+      "sha256_cert_fingerprints": ["0F:34:E1:26:72:15:69:E5:0A:9A:CB:DC:CA:88:A1:54:97:8D:E2:78:DC:35:40:7E:B6:4B:1D:13:66:0F:C0:9F"]
+    }
+  }
+]

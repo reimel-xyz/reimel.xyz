@@ -29,6 +29,17 @@ sitemap1.xml, robots.txt   SEO plumbing. 🚨 The name is sitemap1.xml, not site
                            🚨 A NEW app page also needs "Request indexing" in Search Console the
                            day it ships: on this site the sitemap alone has not got pages crawled.
 CNAME                      contains: reimel.xyz
+vault/dropbox/,            Vault+ Dropbox RETURN pages (21-12-26), QUIET: noindex, unlinked, not in the
+vault/dropbox-test/        sitemap. Dropbox sends the browser here after "Allow" (?code=&state=); the
+                           Vault+ app claims these exact paths, so the phone opens the app instead.
+                           One file in both folders (the path picks the app). 🚨 Each address is
+                           registered character for character in a Dropbox app (VaultPlus Family /
+                           VaultPlus Test) and in the app's build: never rename or move them.
+.well-known/assetlinks.json  Proof for Android that the Vault+ apps (com.albo.vault, release key
+                           7F:A1:6E...; com.albo.vault.debug, this PC's debug key 0F:34:E1...) may
+                           open reimel.xyz links. 🚨 Served only because of .nojekyll: GitHub Pages'
+                           Jekyll drops folders whose name starts with a dot. Keep both files.
+.nojekyll                  Turns Jekyll off (the site is plain HTML, so nothing else changes).
 ```
 
 Footer on every page (one line): `© 2026 Reimel Ltd · Registered in England and Wales · Company No. 14523345 · Legal & contact` (links to contact.html). The registered-office street address appears ONLY on `contact.html`; keep it that way (UK trading-disclosure details stay readily accessible there).
