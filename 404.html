@@ -14,10 +14,9 @@
 <link rel="stylesheet" href="/style.css?v=7">
 <script>
   // A Crew+ clock-in sign printed before 06-10-26 holds the link https://reimel.xyz/clock/<code>, and a phone's own
-  // camera app opens it. Nothing lives at /clock/, so send it to the web clock-in with the code (09-10-26).
+  // camera app opens it. The web clock-in closed on 25-12-26, so send it to the page that says to use the app.
   (function () {
-    var m = /^\/clock\/([A-Za-z0-9]{10})\/?$/.exec(location.pathname);
-    if (m) location.replace("/crew/?code=" + m[1].toUpperCase());
+    if (/^\/clock\/[A-Za-z0-9]{10}\/?$/.test(location.pathname)) location.replace("/crew/");
   })();
 </script>
 </head>
