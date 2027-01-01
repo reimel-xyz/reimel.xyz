@@ -66,12 +66,13 @@
 
     <h2>The other permissions the app asks for</h2>
     <ul>
-      <li><code>android.permission.POST_NOTIFICATIONS</code> &ndash; shows the notification that appears while
-      the work timer is running, with its Stop and Pause buttons. Android asks you for this, and refusing it costs
-      you the notification and nothing else: the timer keeps running.</li>
+      <li><code>android.permission.POST_NOTIFICATIONS</code> &ndash; shows two kinds of notification: the one that
+      appears while the work timer is running, with its Stop and Pause buttons, and the due-date alerts, at about 9am,
+      when one of your own invoices is about to fall due, falls due or is late. The alerts are worked out on your
+      phone itself, nothing is sent to it from a server, and you can switch them off in Settings. Android asks you
+      for this, and refusing it costs you the notifications and nothing else: the timer keeps running.</li>
       <li><code>android.permission.RECEIVE_BOOT_COMPLETED</code> &ndash; lets the app put that same notification
-      back after you restart your phone, if the timer was still running. It does nothing else at start-up, and no
-      part of the app runs in the background when no timer is open.</li>
+      back after you restart your phone, if the timer was still running. It does nothing else at start-up.</li>
       <li><code>android.permission.USE_BIOMETRIC</code> and <code>android.permission.USE_FINGERPRINT</code>
       &ndash; only for the optional App lock in Settings, which asks for your fingerprint or face before Invoice+
       opens. Android performs that check itself and simply tells the app yes or no: your fingerprint or face is
@@ -79,7 +80,10 @@
       these are never used.</li>
     </ul>
     <p>Some further permissions appear in the app&rsquo;s technical manifest because the Android libraries it is
-    built with declare them. They are not used to collect anything, and the app runs no background service.</p>
+    built with declare them. They are not used to collect anything.</p>
+    <p>The app keeps nothing running in the background. Android wakes it for a moment twice a day: at midnight, to
+    bring the home screen widget&rsquo;s figures up to date, and at about 9am, to check your invoices&rsquo; due dates
+    for the alerts above. Both read only what is on your phone, and neither sends anything anywhere.</p>
 
     <h2>Sharing and exporting</h2>
     <p>When you email or share an invoice or quote (PDF or CSV), or save it or a backup file to your phone, the
@@ -94,8 +98,9 @@
 
     <h2>Your logo and signature</h2>
     <p>A logo you pick is copied into the app&rsquo;s private storage on your device and printed on your documents.
-    A signature you draw is stored the same way. Neither is included in the backup file, and neither leaves your
-    device except on a document you send.</p>
+    A signature you draw is stored the same way. The backup file you make includes your logo, and from the version
+    after 1.9.94 your signature too, so that a restore brings them back. Neither leaves your device except in a
+    backup file you make or on a document you send.</p>
 
     <h2 id="iphone">Invoice+ on iPhone</h2>
     <p>The iPhone app works the same way and also collects <strong>nothing</strong>. Where this page speaks of Android, Google
