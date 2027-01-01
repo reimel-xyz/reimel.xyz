@@ -25,8 +25,8 @@
   <div class="wrap prose">
     <h1>Muslim Budget Privacy Policy</h1>
     <div class="meta">
-      <strong>Effective date:</strong> 27 August 2026<br>
-      <strong>App:</strong> Muslim Budget (offline budgeting, wealth tracker &amp; zakat)<br>
+      <strong>Effective date:</strong> 27 August 2026 (updated 1 January 2027)<br>
+      <strong>App:</strong> Muslim Budget (offline budgeting, wealth tracker &amp; zakat), on Android and iPhone<br>
       <strong>Publisher:</strong> Reimel Ltd (company no. 14523345, England and Wales) &middot; <a href="../contact.html">company details</a>
     </div>
 
@@ -37,7 +37,9 @@
     <p>Muslim Budget is an offline budgeting and wealth-tracking app that continuously works out your zakat.
     You enter your accounts, transactions, balances, loans and assets yourself, across multiple currencies;
     the app tracks your net worth and your zakatable wealth against the nisab and your lunar (hawl) year, and
-    tells you when zakat is due. Everything you enter is stored <strong>only on your device</strong>.</p>
+    tells you when zakat is due. Everything you enter is stored <strong>only on your device</strong>. (The iPhone
+    app keeps it on your iPhone in the same way; what Apple&rsquo;s own backup of your iPhone does with it is in
+    <a href="#iphone">Muslim Budget on iPhone</a> below.)</p>
 
     <h2>Data we collect: none</h2>
     <p>The app does <strong>not</strong> collect, store on our servers, or share any personal or financial data.
@@ -46,37 +48,92 @@
     leave your device except when you deliberately export or back them up (see below).</p>
 
     <h2>Network use</h2>
-    <p>The app works fully offline. It makes only two <strong>optional</strong> network connections, and neither
-    sends any personal or financial information:</p>
+    <p>The app works offline: everything you have entered is there without a connection. When there is one, it
+    makes only the connections below, and none of them sends any personal or financial information:</p>
     <ul>
-      <li><strong>Public prices</strong>, the app can fetch current gold and silver prices and currency
-      exchange rates so it can value your assets and convert between currencies. This sends only a standard request
-      for public price data, <strong>nothing about you, your accounts or your balances</strong> is
-      transmitted. You can enter prices manually instead.</li>
-      <li><strong>Google Play Billing</strong>, used only if you choose to buy the optional one-time unlock.
-      Payment is handled entirely by Google Play (see below).</li>
+      <li><strong>Public prices</strong>, about once a day while you use the app, so it can value your assets
+      and convert between currencies: gold and silver prices (from gold-api.com), unless you have set both by
+      hand; currency exchange rates (from open.er-api.com), if you have an account in another currency or
+      the metal prices need converting; and coin prices (from coingecko.com), only if you have entered crypto
+      holdings. The request carries the three-letter code of your main currency (for example GBP) and
+      <strong>nothing about you, your accounts, your holdings or your balances</strong>. As with any internet
+      request, the service sees the internet address it came from. You can set each price and rate by hand
+      instead, and a price you set by hand is not replaced.</li>
+      <li><strong>Google Play</strong>, when the app opens, to ask whether you own the optional one-time
+      unlock and what it costs, and again if you choose to buy it. Payment is handled entirely by Google Play
+      (see below).</li>
     </ul>
 
     <h2>Payments</h2>
-    <p>The optional unlock is a one-time in-app purchase processed <strong>entirely by Google Play</strong>. Reimel
-    Ltd never receives or stores your payment-card details. The app stores only, on your device, whether the unlock
-    is active.</p>
+    <p>The optional unlock (Pro, or the higher-priced Supporter, which unlocks the same things) is a one-time
+    in-app purchase processed <strong>entirely by Google Play</strong>. Reimel Ltd never receives or stores your
+    name, email address or payment-card details. The app stores only, on your device, whether the unlock is
+    active.</p>
 
     <h2>Permissions</h2>
     <ul>
-      <li><strong>Internet</strong>, used only for the optional public price/exchange-rate fetch and Google
-      Play Billing described above. If you enter prices manually and don&rsquo;t buy the unlock, no network
-      connection is made.</li>
+      <li><strong>Internet</strong>, used only for the public prices and for Google Play, as described
+      above.</li>
       <li><strong>Notifications</strong>, to show your zakat-due, nisab, budget and recurring-transaction
       reminders. Reminders are scheduled and shown entirely on your device.</li>
       <li><strong>Run at start-up and wake lock</strong>, so a reminder you have already scheduled survives a
-      restart and still arrives on time. Nothing else runs in the background.</li>
+      restart and still arrives on time. Once a day the app also posts your recurring entries, refreshes the
+      prices above and writes the automatic backup if you switched it on. Nothing else runs in the background.</li>
+      <li><strong>Fingerprint or face</strong>, only for the optional app lock. Your phone does the check and
+      tells the app yes or no: the app never sees your fingerprint or face.</li>
     </ul>
 
+    <h2>Home screen widgets</h2>
+    <p>If you add one of the app&rsquo;s widgets, it shows figures from the app (for example your net worth or
+    your budget) on your home screen, where anyone who can see your screen can read them. They are drawn on your
+    device and sent nowhere.</p>
+
     <h2>Backup &amp; export</h2>
-    <p>You can export your data to a JSON file, import one, or set an automatic backup to a folder you choose, using
-    Android&rsquo;s standard file picker. These files go only where <strong>you</strong> choose to save them; the app
-    does not upload or transmit them anywhere.</p>
+    <p>You can save a full backup to a file, restore one, or set an automatic backup to a folder you choose,
+    using Android&rsquo;s standard file picker. The automatic backup writes one dated file a day and keeps the
+    newest three. If you set a backup password, the files are encrypted on your device (AES-256) before they are
+    written, and the password is kept in your phone&rsquo;s own secure key store, on that phone only. You can
+    also export your accounts and entries as a spreadsheet (CSV), share a report as a PDF or CSV through
+    Android&rsquo;s share page, and import entries from another budget app&rsquo;s CSV file that you pick. These
+    files go only where <strong>you</strong> choose to save or send them; the app does not upload or transmit
+    them anywhere, and Reimel Ltd never sees them. The app is left out of Android&rsquo;s own device backup, so
+    your records are not copied to Google.</p>
+
+    <h2 id="iphone">Muslim Budget on iPhone</h2>
+    <p>The iPhone app works the same way and also collects <strong>nothing</strong>. Where this page speaks of
+    Android, Google Play or permissions, it means the Android app. The iPhone app has no home screen widgets. On
+    an iPhone, this applies instead:</p>
+    <ul>
+      <li><strong>Where your records are.</strong> In the app&rsquo;s own private storage on your iPhone: your
+      accounts, balances, entries, budgets, zakat records and settings. If you have Apple&rsquo;s iCloud Backup
+      (or a computer backup) switched on for your iPhone, that backup includes Muslim Budget, as it does your
+      other apps, so your records come with you to a new iPhone. It is between you and Apple: Reimel Ltd cannot
+      see it. You can leave Muslim Budget out in your iPhone&rsquo;s iCloud settings. Deleting the app deletes
+      everything it stored.</li>
+      <li><strong>Public prices.</strong> The same three price services as above, with the same request: only
+      the code of your main currency.</li>
+      <li><strong>Reminders.</strong> The app asks your leave to show notifications, for your own reminders.
+      They are set and shown by your iPhone itself, only to you. Say no and everything else still works.</li>
+      <li><strong>Face ID.</strong> Only for the optional app lock in Settings. The iPhone does the check and
+      tells the app yes or no: Muslim Budget never sees your face or fingerprint.</li>
+      <li><strong>Muslim Budget Pro and Supporter.</strong> One payment, handled entirely by Apple through the
+      App Store. The app asks the App Store for the price and whether you own it. Reimel Ltd does not receive
+      your name, email address or payment details. Apple&rsquo;s privacy policy covers the purchase:
+      <a href="https://www.apple.com/legal/privacy/">apple.com/legal/privacy</a>. Refunds are decided by Apple,
+      not by us: ask at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</li>
+      <li><strong>The two shops are separate.</strong> An unlock bought on Google Play does not unlock the
+      iPhone app, and one bought in the App Store does not unlock the Android app.</li>
+      <li><strong>What you share.</strong> A report (PDF or CSV) is made on your iPhone and opens the
+      iPhone&rsquo;s own share page. It goes only where you send it.</li>
+      <li><strong>Backups you make.</strong> &ldquo;Save a full backup&rdquo; writes one file to the place you
+      choose in the iPhone&rsquo;s Files page. Automatic backup, if you turn it on, writes a dated file into the
+      folder you picked there, which may be iCloud Drive if that is what you chose, and keeps the newest three.
+      With a backup password, the files are encrypted on your iPhone (AES-256) before they are written, and the
+      password is kept in the iPhone&rsquo;s own keychain, on that iPhone only. &ldquo;Restore from backup&rdquo;
+      reads the one file you pick and replaces what is in the app with it. A backup made by the Android app can
+      be restored on an iPhone, and the other way round. A CSV file you import is read from the one file you
+      pick. Reimel Ltd never sees any of these files.</li>
+    </ul>
 
     <h2>Children</h2>
     <p>The app is safe for all ages and collects no data from anyone, including children.</p>
