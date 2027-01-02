@@ -25,8 +25,9 @@
   <div class="wrap prose">
     <h1>Vault+ Privacy Policy</h1>
     <div class="meta">
-      <strong>Effective date:</strong> 1 January 2027<br>
-      <strong>App:</strong> Vault+ (private family password app, not on Google Play) &middot; <a href="../apps/vault.html">about the app</a>
+      <strong>Effective date:</strong> 2 January 2027<br>
+      <strong>App:</strong> Vault+ (private family password app, not on Google Play) and its Windows app, Vault+ for PC
+      &middot; <a href="../apps/vault.html">about the app</a>
     </div>
 
     <p>This policy explains, plainly, what Vault+ (&ldquo;the app&rdquo;) does and does not do with your
@@ -47,10 +48,11 @@
       in a hidden folder of your Google Drive.</li>
     </ul>
     <p><strong>What the app accesses.</strong> Only files Vault+ itself created in that hidden folder: the encrypted
-    copy of your vault. It cannot see, open or change any other file in your Drive. It also reads the email address
-    of the Google account, only to show you which account the copy goes to.</p>
+    copy of your vault, and, for a few minutes at a time, a small locked file that lets your own PC open the vault (see
+    &ldquo;Opening Vault+ on your PC with your phone&rdquo;). It cannot see, open or change any other file in your
+    Drive. It also reads the email address of the Google account, only to show you which account the copy goes to.</p>
     <p><strong>How it is used.</strong> Only to save your encrypted vault to your Drive and to bring it back, for
-    example on a new phone.</p>
+    example on a new phone or on your PC.</p>
     <p><strong>How it is stored.</strong> The vault is encrypted on your phone before it is sent, so the copy in your
     Drive cannot be read by Google or anyone else without your master password or recovery sheet.</p>
     <p><strong>Sharing.</strong> None. The copy goes straight between your phone and your own Google Drive. We never
@@ -63,10 +65,32 @@
     the hidden copy in Google Drive under Settings &rsaquo; Manage apps &rsaquo; Vault+ &rsaquo; Delete hidden app
     data.</p>
 
+    <h2>Vault+ for PC</h2>
+    <p>Vault+ for PC is the same vault on a Windows computer. It asks Google for the same single permission as the phone
+    app, and uses it only to read the encrypted vault from the hidden folder and to save it back when you change
+    something on the PC. It has no server of ours either.</p>
+    <p>On the PC the vault stays encrypted in a folder of your Windows account. Google&rsquo;s permission and the
+    PC&rsquo;s own key are kept there too, locked by Windows to your account on that computer. Your master password is
+    never saved on the PC. &ldquo;Remove from this PC&rdquo; in the PC app&rsquo;s settings deletes all of it from that
+    computer.</p>
+
+    <h2>Opening Vault+ on your PC with your phone</h2>
+    <p>You can open the vault on your PC by scanning a code on its screen with your phone. The phone then puts a small
+    file in the hidden folder of your Google Drive. It holds the key of your vault, locked so that only that one PC can
+    use it, and only for the code it showed. The PC takes the file, and it is removed after a few minutes. Nobody else,
+    Google included, can read it, and a file left behind opens nothing.</p>
+    <p>The code on the PC&rsquo;s screen is a link on reimel.xyz. The link only tells the phone to open Vault+. The part
+    of it that matters is never sent to the website.</p>
+
+    <h2>Passkeys</h2>
+    <p>Vault+ can keep passkeys for websites. A passkey&rsquo;s secret half stays inside your encrypted vault, like a
+    password. When you sign in, the phone signs the website&rsquo;s question on the phone, after you unlock, and only
+    that answer goes to the website through your browser. Nothing is sent to us.</p>
+
     <h2>Other places you can keep a copy</h2>
     <p>Instead of Google Drive you can choose Dropbox, OneDrive or your own WebDAV server (such as a home NAS). The
     same rules apply: the app uses only its own folder there, and the copy is encrypted before it leaves the
-    phone.</p>
+    phone. Vault+ for PC works with Google Drive only.</p>
 
     <h2>Filling in logins</h2>
     <p>If you choose Vault+ as your autofill or sign-in service, Android shows it the login boxes on the screen, the
@@ -82,12 +106,17 @@
     <ul>
       <li><code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code>: to save and fetch your encrypted copy, and to
       fetch website icons (below).</li>
-      <li><code>CAMERA</code>: only when you scan a QR code for a 2-step code. The picture is read on the phone and not
-      saved.</li>
+      <li><code>CAMERA</code>: only when you scan a QR code, for a 2-step code or to open Vault+ on your PC. The picture is
+      read on the phone and not saved.</li>
       <li><code>QUERY_ALL_PACKAGES</code>: to name the app a login box is in, and to check it really is the app a
       login was saved for.</li>
       <li><code>HIDE_OVERLAY_WINDOWS</code>: stops other apps drawing over Vault+ while it is open.</li>
     </ul>
+
+    <h2>Bringing passwords in from another app</h2>
+    <p>Vault+ can read a file you exported from another password app or from Samsung Pass. The file is read on your
+    phone or PC only. Nothing in it is sent anywhere. Most export files are not protected, so delete the file when the
+    import is done.</p>
 
     <h2>Website icons</h2>
     <p>Most logins show a logo built into the app. When there is none, the app can ask that login&rsquo;s own website
