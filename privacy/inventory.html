@@ -25,8 +25,8 @@
   <div class="wrap prose">
     <h1>Inventory+ Privacy Policy</h1>
     <div class="meta">
-      <strong>Effective date:</strong> 26 August 2026<br>
-      <strong>App:</strong> Inventory+ (home inventory &amp; tenancy condition reports)<br>
+      <strong>Effective date:</strong> 26 August 2026 (updated 2 January 2027)<br>
+      <strong>App:</strong> Inventory+ (home inventory &amp; tenancy condition reports), on Android and iPhone<br>
       <strong>Publisher:</strong> Reimel Ltd (company no. 14523345, England and Wales) &middot; <a href="../contact.html">company details</a>
     </div>
 
@@ -45,7 +45,7 @@
     <strong>no account, no sign-in, and no cloud</strong>, and Reimel Ltd runs <strong>no analytics, no
     advertising, and no tracking</strong> of any kind. Your items, photographs, values, notes, property and
     tenancy details, meter readings and settings never leave your device except when you deliberately export
-    them (see below).</p>
+    them, or move them to a new phone with your phone&rsquo;s own transfer (see below).</p>
 
     <p>That includes the details of other people. If you record a tenant&rsquo;s name and the dates of their
     tenancy, that information stays on your device exactly like everything else. We never receive it.</p>
@@ -58,9 +58,13 @@
     <p>Everything the app does with your information, it does offline. It opens no connection of its own to send
     your data anywhere, and the Internet permission is declared because bundled Google libraries require it.</p>
 
-    <p>Two Google components inside the app do use the network. <strong>Google Play Billing</strong>, if you
-    choose to buy an optional unlock, with payment handled entirely by Google Play (see below). And Google&rsquo;s
-    <strong>ML Kit</strong> text reader, which sends Google diagnostics about itself (see below).</p>
+    <p>Three Google components inside the app do use the network. <strong>Google Play Billing</strong>, if you
+    choose to buy an optional unlock, with payment handled entirely by Google Play (see below). Google&rsquo;s
+    <strong>ML Kit</strong> text reader, which sends Google diagnostics about itself (see below). And
+    <strong>Google Play&rsquo;s rating window</strong>: after you have exported a report, the app may ask Google
+    Play to show its own &ldquo;rate this app&rdquo; window. Google Play decides whether it appears, and what you
+    do in it is between you and Google Play; the app sends nothing of yours with the request and is not told
+    your answer.</p>
 
     <h2 id="receipt-reader">The receipt reader</h2>
     <p>The optional receipt reader uses <strong>Google ML Kit</strong>, a text-recognition component that runs
@@ -95,18 +99,77 @@
       <li><strong>Biometric / fingerprint</strong>, used only if you turn on the optional app lock, so the lock
       can be opened with the same fingerprint or face your phone already uses. The check is done by Android; the
       app never sees your biometric data.</li>
-      <li><strong>Run at start-up and foreground service</strong>, used only to re-schedule and carry out the
-      automatic backup you have asked for, to the folder you chose.</li>
+      <li><strong>Run at start-up and foreground service</strong>, used only to refresh the home screen widget
+      once a day, after midnight, so its figures are never a day old. The automatic backup does not use them: it
+      runs while you have the app open.</li>
     </ul>
     <p>The app asks for <strong>no camera permission, no location permission and no contacts permission</strong>.</p>
+
+    <h2>The home screen widget</h2>
+    <p>The optional widget shows your own totals on your own home screen. It reads them from the app on your
+    device and sends nothing anywhere.</p>
 
     <h2>Backup &amp; export</h2>
     <p>Everything you export is written where you tell it to and nowhere else. Backups (a single file containing
     your data and photographs), PDF reports and CSV exports are saved to the folder or destination you pick, on
     your device or in whatever storage you choose to send them to. Reimel Ltd has no access to any of it.</p>
 
-    <p>A backup can optionally be encrypted with a password you set. That password is held on your device only.
+    <p>Automatic backup, if you turn it on, writes a dated backup file into the folder you chose and keeps the
+    newest seven. That folder is yours: if you picked one that a cloud service of yours keeps in step, such as
+    Google Drive, the files go there because you put them there.</p>
+
+    <p>A backup can optionally be encrypted with a password you set (AES-256, on your device, before the file is
+    written). That password is held on your device only, protected by the phone&rsquo;s own key store.
     <strong>If you lose it we cannot recover the backup for you</strong>, because we never had it.</p>
+
+    <p><strong>Moving to a new phone.</strong> The app keeps its data out of Google&rsquo;s cloud backup. If you
+    set up a new Android phone by copying directly from the old one, Android&rsquo;s own phone-to-phone transfer
+    carries your records across (and, from version 1.70, your photographs with them). That copy goes from one
+    phone of yours to the other; Reimel Ltd never sees it.</p>
+
+    <h2 id="iphone">Inventory+ on iPhone</h2>
+    <p>The iPhone app works the same way and collects <strong>nothing</strong>. Where this page speaks of
+    Android, Google Play, Google ML Kit or permissions, it means the Android app. The iPhone app has no home screen
+    widget. On an iPhone, this applies instead:</p>
+    <ul>
+      <li><strong>Where your records are.</strong> In the app&rsquo;s own private storage on your iPhone: the items,
+      the photographs, the values, the properties, the tenants&rsquo; names and tenancy dates, the meter readings,
+      the inspections and your settings. If you have Apple&rsquo;s iCloud Backup (or a computer backup) switched on
+      for your iPhone, that backup includes Inventory+, as it does your other apps, so your records come with you to
+      a new iPhone. It is between you and Apple: Reimel Ltd cannot see it. You can leave Inventory+ out in your
+      iPhone&rsquo;s iCloud settings. Deleting the app deletes everything it stored.</li>
+      <li><strong>The receipt reader.</strong> On the iPhone it uses the iPhone&rsquo;s own text recognition, which
+      runs on the device. The receipt photograph and the text read from it are sent nowhere, and nothing about the
+      reader is reported to anyone. The section above about Google ML Kit does not apply to the iPhone app.</li>
+      <li><strong>Camera.</strong> Asked for only when you choose to take a photograph of an item, a room
+      line, a meter or a receipt. The photo is kept in the app, on your iPhone; it is not added to your photo
+      library and is sent nowhere.</li>
+      <li><strong>Photos.</strong> &ldquo;Choose photo&rdquo; opens the iPhone&rsquo;s own picker, so the app sees
+      only the picture you pick and cannot look through your library. The copy the app keeps has no location or
+      other camera details in it.</li>
+      <li><strong>Face ID.</strong> Only for the optional &ldquo;App lock&rdquo; in Settings. The iPhone does
+      the check and tells the app yes or no: Inventory+ never sees your face or fingerprint.</li>
+      <li><strong>The purchases.</strong> Inventory+ Pro, and the add-on for more properties, are each one payment,
+      handled entirely by Apple through the App Store. The app asks the App Store for the prices and what you
+      own, and that is its only use of the internet. Reimel Ltd does not receive your name, email address or
+      payment details. Apple&rsquo;s privacy policy covers the purchase:
+      <a href="https://www.apple.com/legal/privacy/">apple.com/legal/privacy</a>. Refunds are decided by Apple, not
+      by us: ask at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</li>
+      <li><strong>The two shops are separate.</strong> A purchase made on Google Play does not unlock the iPhone
+      app, and one made in the App Store does not unlock the Android app.</li>
+      <li><strong>What you share.</strong> The PDF reports and the spreadsheet (CSV) are made on your iPhone and
+      open the iPhone&rsquo;s own share page. They go only where you send them.</li>
+      <li><strong>Backups you make.</strong> &ldquo;Export backup&rdquo; writes one file, photographs included, to
+      the place you choose in the iPhone&rsquo;s Files page. Automatic backup, if you turn it on, writes a dated
+      file into the folder you picked there, which may be iCloud Drive if that is what you chose, and keeps the
+      newest seven. With a backup password, the files are encrypted on your iPhone (AES-256) before they are
+      written, and the password is kept in the iPhone&rsquo;s own keychain, on that iPhone only. &ldquo;Restore
+      backup&rdquo; reads the one file you pick and replaces what is in the app with it. A backup made by the
+      Android app can be restored on an iPhone. One made on an iPhone can be restored by the Android app from its version 1.70. Reimel Ltd never sees any of these
+      files.</li>
+      <li><strong>Not asked for.</strong> The iPhone app sends no notifications and asks for no location, no
+      contacts and no access to your photo library.</li>
+    </ul>
 
     <h2>Children</h2>
     <p>Inventory+ is intended for adults and is not directed at children.</p>
